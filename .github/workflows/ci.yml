@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make
+      - name: Unit and multi-threaded tests
+        run: make test
+      - name: UndefinedBehaviorSanitizer
+        run: make test-ubsan
+      - name: ThreadSanitizer
+        run: make test-tsan
+      - name: Real programs with LD_PRELOAD
+        run: make test-preload
+      - name: Benchmarks (quick)
+        run: ./build/bench --quick
